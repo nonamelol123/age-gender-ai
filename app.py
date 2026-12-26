@@ -131,27 +131,47 @@ def process_image(image_file, checkpoint_path, max_faces, show_scores):
             score = float(probs[label_id])
 
             x, y, w, h = box
+            # Scale annotation thickness with image resolution so it remains
+            # visible after Streamlit resizes large uploaded images.
+            min_side = min(rgb.shape[:2])
+            line_thickness = max(4, int(round(min_side * 0.006)))
+            font_scale = max(0.8, min_side / 900)
+            text_thickness = max(2, int(round(line_thickness * 0.65)))
             cv2.rectangle(
-                annotated, (x, y), (x + w, y + h), (0, 220, 100), 2
+                annotated,
+                (x, y),
+                (x + w, y + h),
+                (0, 220, 100),
+                line_thickness,
+            )
+            label_text = f"Face {index}: ~{age:.0f}"
+            (text_w, text_h), baseline = cv2.getTextSize(
+                label_text, cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_thickness
+            )
+            label_y = y - 10 if y - text_h - 16 >= 0 else y + text_h + 16
+            cv2.rectangle(
+                annotated,
+                (x, max(0, label_y - text_h - 10)),
+                (min(rgb.shape[1] - 1, x + text_w + 12), min(rgb.shape[0] - 1, label_y + baseline + 4)),
+                (0, 150, 70),
+                thickness=-1,
             )
             cv2.putText(
                 annotated,
-                f"Face {index}: ~{age:.0f}",
-                (x, max(20, y - 8)),
+                label_text,
+                (x + 6, label_y),
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.65,
-                (0, 220, 100),
-                2,
+                font_scale,
+                (255, 255, 255),
+                text_thickness,
+                cv2.LINE_AA,
             )
             results.append((index, age, GENDER_NAMES[label_id], score, box))
 
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Ảnh đầu vào")
+    st.subheader("Kết quả phát hiện")
+    st.image(annotated, use_container_width=True)
+    with st.expander("Xem ảnh gốc"):
         st.image(rgb, use_container_width=True)
-    with right:
-        st.subheader("Kết quả phát hiện")
-        st.image(annotated, use_container_width=True)
 
     st.subheader(f"Kết quả: {len(results)} khuôn mặt")
     for index, age, label, score, box in results:
