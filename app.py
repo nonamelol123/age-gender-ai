@@ -15,6 +15,17 @@ from models.cnn_model import AgeGenderResNet34
 st.set_page_config(page_title="Age & Gender-label AI", page_icon="🔎", layout="wide")
 st.title("Age & Gender-label Estimation")
 st.caption("ResNet34 transfer learning · Age regression · UTKFace binary-label classification")
+
+st.markdown(
+    """
+    **Tài nguyên dự án**
+
+    - [Mã nguồn GitHub](https://github.com/nonamelol123/age-gender-ai)
+    - [Notebook huấn luyện và đánh giá trên Google Colab](https://colab.research.google.com/drive/10ORdd6nCysYsXeym0uiL9CTdN-Ppa8-_?usp=sharing)
+    - [Model `best_model.pth` trên Hugging Face](https://huggingface.co/nonamelol123/age-gender-ai/blob/main/best_model.pth)
+    """,
+    unsafe_allow_html=False,
+)
 st.warning(
     "Đây là ước lượng từ hình ảnh, không xác định tuổi thật hoặc bản dạng giới. "
     "Nhãn Male/Female chỉ là annotation của UTKFace. Không dùng cho giám sát, "
