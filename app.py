@@ -19,7 +19,12 @@ st.warning("Đây là ước lượng từ hình ảnh, không xác định tu�
 
 
 def get_model_url():
-    return os.environ.get("MODEL_URL") or st.secrets.get("MODEL_URL", "")
+    if os.environ.get("MODEL_URL"):
+        return os.environ["MODEL_URL"]
+    try:
+        return st.secrets["MODEL_URL"]
+    except Exception:
+        return ""
 
 
 @st.cache_resource
@@ -50,7 +55,7 @@ def load_detector():
 def load_model(checkpoint_path: str):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = AgeGenderResNet34(pretrained=False).to(device)
-    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
     model.load_state_dict(checkpoint.get("model_state_dict", checkpoint), strict=True)
     model.eval()
     return model, device
