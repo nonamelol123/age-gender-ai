@@ -173,9 +173,14 @@ if checkpoint_path is None:
     )
 else:
     st.subheader("Chọn cách nhập ảnh")
-    upload_tab, camera_tab = st.tabs(["Upload ảnh", "Chụp bằng webcam"])
+    input_mode = st.radio(
+        "Nguồn ảnh",
+        ["Upload ảnh", "Webcam"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
 
-    with upload_tab:
+    if input_mode == "Upload ảnh":
         uploaded_file = st.file_uploader(
             "Chọn ảnh từ máy tính",
             type=["jpg", "jpeg", "png", "webp"],
@@ -186,8 +191,7 @@ else:
                 process_image(uploaded_file, checkpoint_path, max_faces, show_scores)
             except Exception as exc:
                 st.error(f"Không thể xử lý ảnh tải lên: {exc}")
-
-    with camera_tab:
+    else:
         st.caption(
             "Cho phép trình duyệt truy cập camera, căn chỉnh khuôn mặt rồi nhấn "
             "Take Photo để chụp. Đây là chụp ảnh tĩnh, không phải luồng video liên tục."
